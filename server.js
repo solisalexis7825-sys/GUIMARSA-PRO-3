@@ -138,17 +138,29 @@ app.post('/login', loginLimiter, async (req, res) => {
 
     const password = String(req.body.password || '');
 
-    const usuarioCorrecto =
-        usuario === process.env.ADMIN_USER;
+    const usuarioConfigurado = (process.env.ADMIN_USER || '').trim();
+
+    const hashConfigurado = (process.env.ADMIN_PASSWORD_HASH || '').trim();
+
+    const usuarioCorrecto = usuario === usuarioConfigurado;
 
     let passwordCorrecta = false;
+
+    console.log('DIAGNÓSTICO DE ACCESO:', {
+        usuarioCoincide: usuarioCorrecto,
+        hashPresente: Boolean(hashConfigurado),
+        longitudHash: hashConfigurado.length,
+        formatoHashValido: /^\$2[aby]\$\d{2}\$/.test(hashConfigurado)
+    });
 
     try {
 
         passwordCorrecta = await bcrypt.compare(
             password,
-            process.env.ADMIN_PASSWORD_HASH
+            hashConfigurado
         );
+
+        console.log('Resultado de contraseña:', passwordCorrecta);
 
     } catch (error) {
 
@@ -168,7 +180,6 @@ app.post('/login', loginLimiter, async (req, res) => {
         `);
 
     }
-
     // Crear una sesión nueva
 
     req.session.regenerate((error) => {
