@@ -1,2 +1,2 @@
-// Dirección del backend en desarrollo.
-window.API_URL = 'http://localhost:3000';
+// Dirección del backend en Render
+window.API_URL = 'https://guimarsa-pro-backend.onrender.com';
