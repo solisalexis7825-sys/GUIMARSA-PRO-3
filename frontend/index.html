@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GUIMARSA PRO 3.0 | Infraestructura Vial</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <small>SISTEMA DE GESTIÓN DE INFRAESTRUCTURA</small>
+
+        <h1>GUIMARSA PRO 3.0</h1>
+
+        <p>
+            Administración de tramos carreteros y proyectos de infraestructura vial.
+        </p>
+    </div>
+
+    <button id="logoutBtn" class="logout">
+        Cerrar sesión
+    </button>
+
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+
+        <h2>Panel de control</h2>
+
+        <p>
+            Registra, consulta y administra la información de los tramos carreteros.
+        </p>
+
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+
+    <section class="stats">
+
+        <article>
+            <span>Total de tramos</span>
+            <strong id="totalTramos">0</strong>
+        </article>
+
+        <article>
+            <span>Pendientes</span>
+            <strong id="tramosPendientes">0</strong>
+        </article>
+
+        <article>
+            <span>En proceso</span>
+            <strong id="tramosProceso">0</strong>
+        </article>
+
+        <article>
+            <span>Terminados</span>
+            <strong id="tramosFinalizados">0</strong>
+        </article>
+
+    </section>
+
+    <!-- FORMULARIO -->
+
+    <section class="card">
+
+        <h2 id="formTitulo">Registrar nuevo tramo</h2>
+
+        <form id="formTramo">
+
+            <input type="hidden" id="tramoId">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="cadenamiento">Cadenamiento *</label>
+                    <input
+                        id="cadenamiento"
+                        placeholder="Ej. KM 00+000"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="reporteOAM">Reporte OAM</label>
+                    <input
+                        id="reporteOAM"
+                        placeholder="Ej. 1-01412"
+                    >
+                </div>
+
+                <div>
+                    <label for="sentido">Sentido *</label>
+
+                    <select id="sentido" required>
+                        <option>A DERECHO</option>
+                        <option>A IZQUIERDO</option>
+                        <option>AMBOS SENTIDOS</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="fechaAsignacion">Fecha de asignación</label>
+                    <input type="date" id="fechaAsignacion">
+                </div>
+
+                <div>
+                    <label for="fechaReparacion">Fecha de reparación</label>
+                    <input type="date" id="fechaReparacion">
+                </div>
+
+                <div>
+                    <label for="estado">Estado</label>
+
+                    <select id="estado">
+                        <option>Pendiente</option>
+                        <option>En proceso</option>
+                        <option>Finalizado</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="avance">Avance (%)</label>
+
+                    <input
+                        type="number"
+                        id="avance"
+                        min="0"
+                        max="100"
+                        value="0"
+                    >
+                </div>
+
+                <div>
+                    <label for="latitud">Latitud GPS</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        id="latitud"
+                        placeholder="20.1307492"
+                    >
+                </div>
+
+                <div>
+                    <label for="longitud">Longitud GPS</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        id="longitud"
+                        placeholder="-98.7725577"
+                    >
+                </div>
+
+                <div class="wide">
+                    <label for="observaciones">Observaciones</label>
+
+                    <textarea
+                        id="observaciones"
+                        placeholder="Describe los trabajos realizados y detalles del tramo"
+                    ></textarea>
+                </div>
+
+                <div class="wide">
+                    <label for="fotografia">
+                        Fotografía del tramo (máximo 1.5 MB)
+                    </label>
+
+                    <input
+                        type="file"
+                        id="fotografia"
+                        accept="image/*"
+                    >
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <button class="gold" type="submit">
+                    Guardar tramo
+                </button>
+
+                <button class="dark" type="reset" id="limpiarBtn">
+                    Limpiar formulario
+                </button>
+
+                <button class="blue" type="button" id="gpsBtn">
+                    Obtener GPS
+                </button>
+
+            </div>
+
+            <p id="formMensaje" class="message"></p>
+
+        </form>
+
+    </section>
+
+    <!-- MAPA -->
+
+    <section class="card">
+
+        <div class="section-title">
+
+            <div>
+                <h2>Mapa de infraestructura vial</h2>
+
+                <p>
+                    Visualización de tramos mediante coordenadas GPS.
+                </p>
+            </div>
+
+            <div class="actions">
+
+                <button id="callesBtn" class="dark">
+                    Mapa de calles
+                </button>
+
+                <button id="sateliteBtn" class="green">
+                    Mapa satelital
+                </button>
+
+                <button id="recorridoBtn" class="blue">
+                    Mostrar / ocultar recorrido
+                </button>
+
+                <button id="centrarBtn" class="gold">
+                    Centrar mapa
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="mapaTramos"></div>
+
+    </section>
+
+    <!-- LISTADO -->
+
+    <section class="card">
+
+        <div class="section-title">
+
+            <div>
+                <h2>Tramos registrados</h2>
+
+                <p>
+                    Consulta, edita y administra los registros.
+                </p>
+            </div>
+
+            <button id="csvBtn" class="gold">
+                Exportar CSV
+            </button>
+
+        </div>
+
+        <input
+            id="busqueda"
+            class="search"
+            placeholder="Buscar por cadenamiento o Reporte OAM..."
+        >
+
+        <div id="listaTramos" class="projects-grid"></div>
+
+    </section>
+
+    <!-- RESPALDO -->
+
+    <section class="card">
+
+        <h2>Respaldo de información</h2>
+
+        <p>
+            Descarga una copia JSON de los registros o restaura
+            un archivo previamente exportado.
+        </p>
+
+        <div class="actions">
+
+            <button id="backupBtn" class="dark">
+                Descargar respaldo
+            </button>
+
+            <button id="restoreBtn" class="green">
+                Restaurar respaldo
+            </button>
+
+            <input
+                type="file"
+                id="archivoRespaldo"
+                accept=".json,application/json"
+                hidden
+            >
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    GUIMARSA PRO 3.0 · Sistema de gestión de infraestructura vial
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/tramos.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>

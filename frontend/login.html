@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso | GUIMARSA PRO 3.0</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+    <main class="login-card">
+        <div class="eyebrow">SISTEMA DE GESTIÓN DE INFRAESTRUCTURA</div>
+
+        <h1>GUIMARSA PRO 3.0</h1>
+
+        <p>Inicia sesión para acceder al panel de control.</p>
+
+        <form id="loginForm">
+
+            <label for="username">Usuario</label>
+            <input
+                type="text"
+                id="username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Contraseña</label>
+            <input
+                type="password"
+                id="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Iniciar sesión</button>
+
+            <p id="mensaje" role="alert"></p>
+
+        </form>
+
+        <a href="registro.html">Crear cuenta de usuario</a>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/login.js"></script>
+
+</body>
+</html>
